@@ -1,0 +1,378 @@
+
+/* Shared stylesheet for GolfGear pages. */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 40px 24px;
+    background: #f4f6f9;
+    color: #263445;
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+}
+
+.container {
+    margin: 0 auto;
+}
+
+.list-page .container {
+    max-width: 1100px;
+}
+
+.form-page .container {
+    max-width: 760px;
+}
+
+.page-header {
+    margin-bottom: 28px;
+}
+
+.list-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.subtitle {
+    margin: 6px 0 0;
+    color: #718096;
+    font-size: 14px;
+}
+
+.card {
+    background: #fff;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+
+.list-page .card {
+    overflow: hidden;
+}
+
+.form-page .card {
+    padding: 32px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    font-weight: 600;
+    padding: 17px 22px;
+    border-bottom: 1px solid #e5eaf0;
+}
+
+td {
+    padding: 17px 22px;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 14px;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:hover {
+    background: #f8fbff;
+}
+
+.equipment-name {
+    font-weight: 600;
+    color: #263445;
+}
+
+.equipment-id {
+    color: #94a3b8;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.actions form {
+    margin: 0;
+}
+
+.btn {
+    display: inline-block;
+    padding: 9px 15px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.form-page .btn {
+    padding: 11px 20px;
+    font-size: 14px;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+}
+
+.btn-edit {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.btn-edit:hover {
+    background: #dbeafe;
+}
+
+.btn-delete {
+    background: #fff1f2;
+    color: #dc2626;
+}
+
+.btn-delete:hover {
+    background: #ffe4e6;
+}
+
+.btn-secondary {
+    background: #fff;
+    border-color: #d6deea;
+    color: #475569;
+}
+
+.btn-secondary:hover {
+    background: #f8fafc;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: #94a3b8;
+}
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #344256;
+}
+
+input,
+select,
+textarea {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d6deea;
+    border-radius: 7px;
+    background: #fff;
+    color: #263445;
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
+}
+
+.field-hint {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.field-error {
+    margin-top: 7px;
+    color: #dc2626;
+    font-size: 12px;
+}
+
+.error-message {
+    margin-top: 7px;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.input-error {
+    border-color: #dc2626;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid #edf0f4;
+}
+
+.footer {
+    margin-top: 18px;
+    font-size: 12px;
+    color: #94a3b8;
+    text-align: center;
+}
+
+/* Shared GolfGear navigation */
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 10px;
+}
+
+.site-nav .nav-link {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 6px;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.site-nav .nav-link:hover {
+    background: #f1f5f9;
+}
+
+.site-nav .nav-link.active {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+/* Responsive design */
+
+@media (max-width: 650px) {
+
+    body {
+        padding: 20px 12px;
+    }
+
+    .list-page .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .form-page .card {
+        padding: 22px;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .form-actions .btn {
+        text-align: center;
+    }
+
+    .site-nav {
+        flex-wrap: wrap;
+    }
+}
+
+
+@media (max-width: 650px) {
+    body {
+        padding: 20px 12px;
+    }
+
+    .list-page .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .form-page .card {
+        padding: 22px;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .form-actions .btn {
+        text-align: center;
+    }
+
+    /* Shared GolfGear navigation */
+
+    .site-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 24px;
+        padding: 10px 12px;
+        background: #ffffff;
+        border: 1px solid #e5eaf0;
+        border-radius: 10px;
+    }
+
+    .site-nav .nav-link {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 6px;
+        color: #475569;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .site-nav .nav-link:hover {
+        background: #f1f5f9;
+    }
+
+    .site-nav .nav-link.active {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+}

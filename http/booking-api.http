@@ -1,0 +1,56 @@
+
+@baseUrl = http://localhost:8080
+
+### Get all bookings
+GET {{baseUrl}}/api/bookings
+Accept: application/json
+
+###
+
+### Get booking by ID
+GET {{baseUrl}}/api/bookings/2
+Accept: application/json
+
+###
+
+### Get non-existing booking
+GET {{baseUrl}}/api/bookings/999999
+Accept: application/json
+
+
+### Create a test booking
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+Accept: application/json
+
+{
+  "customerName": "API Test Customer",
+  "customerEmail": "api-test@golfgear.ie",
+  "startDate": "2026-12-10",
+  "endDate": "2026-12-11",
+  "quantity": 1,
+  "equipmentId": 4
+}
+
+
+
+### Obtain login page and capture CSRF token
+GET {{baseUrl}}/login
+Accept: text/html
+
+> {%
+    const match = response.body.match(
+        /<input[^>]*name="_csrf"[^>]*value="([^"]+)"/
+    );
+
+    if (!match) {
+        throw new Error("CSRF token was not found in the login page.");
+    }
+
+    client.global.set("csrfToken", match[1]);
+%}
+
+
+### Test login page
+GET http://localhost:8080/login
+Accept: text/html

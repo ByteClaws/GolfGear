@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GolfGear | Edit Equipment</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="form-page">
+
+<div class="container">
+
+    <div th:replace="~{fragments/navigation :: navigation(active='equipment')}"></div>
+
+    <div class="page-header">
+        <h1>GolfGear</h1>
+        <p class="subtitle">Update your golf equipment inventory.</p>
+    </div>
+
+    <div class="card">
+
+        <h2>Edit Equipment</h2>
+
+        <form th:action="@{/equipment/{id}(id=${equipmentId})}"
+              th:object="${equipmentForm}"
+              method="post">
+
+            <div class="form-group">
+                <label for="name">Equipment Name</label>
+
+                <input id="name"
+                       type="text"
+                       th:field="*{name}"
+                       th:classappend="${#fields.hasErrors('name')} ? 'input-error'">
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('name')}"
+                     th:errors="*{name}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="brand">Brand</label>
+
+                <input id="brand"
+                       type="text"
+                       th:field="*{brand}"
+                       th:classappend="${#fields.hasErrors('brand')} ? 'input-error'">
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('brand')}"
+                     th:errors="*{brand}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="model">Model</label>
+
+                <input id="model"
+                       type="text"
+                       th:field="*{model}"
+                       th:classappend="${#fields.hasErrors('model')} ? 'input-error'">
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('model')}"
+                     th:errors="*{model}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+
+                <textarea id="description"
+                          rows="4"
+                          th:field="*{description}"
+                          th:classappend="${#fields.hasErrors('description')} ? 'input-error'"></textarea>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('description')}"
+                     th:errors="*{description}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="dailyRate">Daily Rental Rate (€)</label>
+
+                <input id="dailyRate"
+                       type="number"
+                       step="0.01"
+                       min="0.01"
+                       th:field="*{dailyRate}"
+                       th:classappend="${#fields.hasErrors('dailyRate')} ? 'input-error'">
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('dailyRate')}"
+                     th:errors="*{dailyRate}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="stockQuantity">Stock Quantity</label>
+
+                <input id="stockQuantity"
+                       type="number"
+                       min="0"
+                       th:field="*{stockQuantity}"
+                       th:classappend="${#fields.hasErrors('stockQuantity')} ? 'input-error'">
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('stockQuantity')}"
+                     th:errors="*{stockQuantity}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="categoryId">Equipment Category</label>
+
+                <select id="categoryId"
+                        th:field="*{categoryId}"
+                        th:classappend="${#fields.hasErrors('categoryId')} ? 'input-error'">
+
+                    <option value="">Select a category</option>
+
+                    <option th:each="category : ${categories}"
+                            th:value="${category.id}"
+                            th:text="${category.name}">
+                    </option>
+
+                </select>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('categoryId')}"
+                     th:errors="*{categoryId}"></div>
+            </div>
+
+            <div class="form-actions">
+
+                <a th:href="@{/equipment}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    Update Equipment
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="footer">
+        GolfGear - Golf Equipment Rental & Booking System
+    </div>
+
+</div>
+
+</body>
+</html>

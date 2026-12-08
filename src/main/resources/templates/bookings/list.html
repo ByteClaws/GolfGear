@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GolfGear | Bookings</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="list-page">
+
+<div class="container">
+
+    <div th:replace="~{fragments/navigation :: navigation(active='bookings')}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1>GolfGear Bookings</h1>
+            <p class="subtitle">
+                Manage customer equipment rental bookings.
+            </p>
+        </div>
+
+        <a th:href="@{/bookings/new}" class="btn btn-primary">
+            + Create Booking
+        </a>
+    </div>
+
+    <div class="card">
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Equipment</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Quantity</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="booking : ${bookings}">
+
+                    <td class="equipment-id"
+                        th:text="${booking.id}"></td>
+
+                    <td class="equipment-name"
+                        th:text="${booking.customerName}"></td>
+
+                    <td th:text="${booking.customerEmail}"></td>
+
+                    <td th:text="${booking.equipment.name}"></td>
+
+                    <td th:text="${booking.startDate}"></td>
+
+                    <td th:text="${booking.endDate}"></td>
+
+                    <td th:text="${booking.quantity}"></td>
+
+                    <td th:text="${booking.status}"></td>
+
+
+                    <td>
+                        <div class="actions">
+
+                            <a th:if="${booking.status != 'CANCELLED'}"
+                               th:href="@{/bookings/{id}/edit(id=${booking.id})}"
+                               class="btn btn-edit">
+                                Edit
+                            </a>
+
+                            <form th:if="${booking.status == 'PENDING'}"
+                                  th:action="@{/bookings/{id}/confirm(id=${booking.id})}"
+                                  method="post">
+
+                                <button type="submit" class="btn btn-primary">
+                                    Confirm
+                                </button>
+                            </form>
+
+                            <form th:if="${booking.status != 'CANCELLED'}"
+                                  th:action="@{/bookings/{id}/cancel(id=${booking.id})}"
+                                  method="post">
+
+                                <button type="submit" class="btn btn-delete">
+                                    Cancel Booking
+                                </button>
+                            </form>
+
+                            <span th:if="${booking.status == 'CANCELLED'}">
+                                Cancelled
+                            </span>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(bookings)}">
+                    <td colspan="9" class="empty-state">
+                        No bookings found. Please create your first booking to get started.
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <div class="footer">
+        GolfGear - Golf Equipment Rental & Booking System
+    </div>
+
+</div>
+
+</body>
+</html>

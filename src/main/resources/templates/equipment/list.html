@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GolfGear | Equipment Catalogue</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="list-page">
+
+<div class="container">
+
+    <div th:replace="~{fragments/navigation :: navigation(active='equipment')}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1>GolfGear</h1>
+            <p class="subtitle">
+                Manage your golf equipment and rental inventory.
+            </p>
+        </div>
+
+        <a th:href="@{/equipment/new}" class="btn btn-primary">
+            + Add New Equipment
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Equipment</th>
+                    <th>Brand</th>
+                    <th>Model</th>
+                    <th>Category</th>
+                    <th>Daily Rate</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="item : ${equipment}">
+
+                    <td class="equipment-id" th:text="${item.id}"></td>
+
+                    <td class="equipment-name" th:text="${item.name}"></td>
+
+                    <td th:text="${item.brand}"></td>
+
+                    <td th:text="${item.model}"></td>
+
+                    <td th:text="${item.category.name}"></td>
+
+                    <td th:text="${'€' + item.dailyRate}"></td>
+
+                    <td th:text="${item.stockQuantity}"></td>
+
+                    <td th:text="${item.active ? 'Active' : 'Inactive'}"></td>
+
+                    <td>
+                        <div class="actions">
+
+                            <a class="btn btn-edit"
+                               th:href="@{/equipment/{id}/edit(id=${item.id})}">
+                                Edit
+                            </a>
+
+                            <form th:action="@{/equipment/{id}/delete(id=${item.id})}"
+                                  method="post">
+
+                                <button type="submit" class="btn btn-delete">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                            <form th:if="${item.active}"
+                                  th:action="@{/equipment-selection/select/{equipmentId}(equipmentId=${item.id})}"
+                                  method="post">
+
+                                <button type="submit" class="btn btn-primary">
+                                    Select
+                                </button>
+
+                            </form>
+
+                            <span th:unless="${item.active}">
+                                Unavailable
+                            </span>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(equipment)}">
+                    <td colspan="9" class="empty-state">
+                        No equipment found. Add your first item to get started.
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <div class="footer">
+        GolfGear - Golf Equipment Rental & Booking System
+    </div>
+
+</div>
+
+</body>
+</html>

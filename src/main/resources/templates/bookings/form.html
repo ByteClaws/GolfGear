@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GolfGear | Create Booking</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <div th:replace="~{fragments/navigation :: navigation(active='bookings')}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1>Create Booking</h1>
+            <p class="subtitle">
+                Enter customer details and select the equipment rental period.
+            </p>
+        </div>
+    </div>
+
+    <div class="card">
+
+        <form th:action="@{/bookings}"
+              th:object="${bookingForm}"
+              method="post">
+
+            <div th:if="${#fields.hasGlobalErrors()}" class="error-message">
+                <p th:each="error : ${#fields.globalErrors()}"
+                   th:text="${error}"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="customerName">Customer Name</label>
+                <input type="text"
+                       id="customerName"
+                       th:field="*{customerName}"
+                       class="form-control"
+                       placeholder="Enter customer name"
+                       required>
+
+                <p class="error-message"
+                   th:if="${#fields.hasErrors('customerName')}"
+                   th:errors="*{customerName}"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="customerEmail">Customer Email</label>
+                <input type="email"
+                       id="customerEmail"
+                       th:field="*{customerEmail}"
+                       class="form-control"
+                       placeholder="customer@example.com"
+                       required>
+
+                <p class="error-message"
+                   th:if="${#fields.hasErrors('customerEmail')}"
+                   th:errors="*{customerEmail}"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="equipmentId">Equipment</label>
+
+                <select id="equipmentId"
+                        th:field="*{equipmentId}"
+                        class="form-control"
+                        required>
+
+                    <option value="">Select equipment</option>
+
+                    <option th:each="item : ${equipments}"
+                            th:if="${item.active}"
+                            th:value="${item.id}"
+                            th:text="${item.name + ' - €' + item.dailyRate + ' per day'}">
+                    </option>
+
+                </select>
+
+                <p class="error-message"
+                   th:if="${#fields.hasErrors('equipmentId')}"
+                   th:errors="*{equipmentId}"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="startDate">Start Date</label>
+                <input type="date"
+                       id="startDate"
+                       th:field="*{startDate}"
+                       th:attr="min=${minDate}"
+                       class="form-control"
+                       required>
+
+                <p class="error-message"
+                   th:if="${#fields.hasErrors('startDate')}"
+                   th:errors="*{startDate}"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="endDate">End Date</label>
+                <input type="date"
+                       id="endDate"
+                       th:field="*{endDate}"
+                       th:attr="min=${minDate}"
+                       class="form-control"
+                       required>
+
+                <p class="error-message"
+                   th:if="${#fields.hasErrors('endDate')}"
+                   th:errors="*{endDate}"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input type="number"
+                       id="quantity"
+                       th:field="*{quantity}"
+                       class="form-control"
+                       min="1"
+                       value="1"
+                       required>
+
+                <p class="error-message"
+                   th:if="${#fields.hasErrors('quantity')}"
+                   th:errors="*{quantity}"></p>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    Create Booking
+                </button>
+
+                <a th:href="@{/bookings}" class="btn btn-secondary">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="footer">
+        GolfGear - Golf Equipment Rental & Booking System
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const startDateInput = document.getElementById("startDate");
+        const endDateInput = document.getElementById("endDate");
+
+        function updateEndDateMinimum() {
+
+            const minimumEndDate =
+                startDateInput.value || startDateInput.min;
+
+            endDateInput.min = minimumEndDate;
+
+            if (endDateInput.value &&
+                endDateInput.value < minimumEndDate) {
+
+                endDateInput.value = "";
+            }
+        }
+
+        startDateInput.addEventListener("change", updateEndDateMinimum);
+
+        updateEndDateMinimum();
+    });
+</script>
+
+</body>
+</html>

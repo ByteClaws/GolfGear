@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav class="site-nav" th:fragment="navigation(active)">
+
+    <a th:href="@{/equipment}"
+       class="nav-link"
+       th:classappend="${active == 'equipment'} ? ' active' : ''">
+        Equipment Catalogue
+    </a>
+
+    <a th:href="@{/equipment/new}"
+       class="nav-link"
+       th:classappend="${active == 'new'} ? ' active' : ''">
+        Add Equipment
+    </a>
+
+    <a th:href="@{/bookings}"
+       class="nav-link"
+       th:classappend="${active == 'bookings'} ? ' active' : ''">
+        Bookings
+    </a>
+
+    <form th:action="@{/logout}" method="post" class="logout-form">
+        <button type="submit" class="nav-link">
+            Sign out
+        </button>
+    </form>
+
+</nav>
+
+</body>
+</html>
