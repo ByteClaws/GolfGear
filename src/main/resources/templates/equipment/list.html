@@ -23,7 +23,9 @@
             </p>
         </div>
 
-        <a th:href="@{/equipment/new}" class="btn btn-primary">
+        <a th:if="${isAdmin}"
+           th:href="@{/equipment/new}"
+           class="btn btn-primary">
             + Add New Equipment
         </a>
     </div>
@@ -69,12 +71,14 @@
                     <td>
                         <div class="actions">
 
-                            <a class="btn btn-edit"
+                            <a th:if="${isAdmin}"
+                               class="btn btn-edit"
                                th:href="@{/equipment/{id}/edit(id=${item.id})}">
                                 Edit
                             </a>
 
-                            <form th:action="@{/equipment/{id}/delete(id=${item.id})}"
+                            <form th:if="${isAdmin}"
+                                  th:action="@{/equipment/{id}/delete(id=${item.id})}"
                                   method="post">
 
                                 <button type="submit" class="btn btn-delete">

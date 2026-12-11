@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.security.core.Authentication;
 import java.time.LocalDate;
 
 @Controller
@@ -31,9 +32,15 @@ public class BookingController {
     }
 
     @GetMapping
-    public String listBookings(Model model) {
+    public String listBookings(Model model, Authentication authentication) {
 
         model.addAttribute("bookings", bookingService.getBookings());
+
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority ->
+                        "ROLE_ADMIN".equals(authority.getAuthority()));
+
+        model.addAttribute("isAdmin", isAdmin);
 
         return "bookings/list";
     }

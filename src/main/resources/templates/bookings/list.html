@@ -80,7 +80,7 @@
                                 Edit
                             </a>
 
-                            <form th:if="${booking.status == 'PENDING'}"
+                            <form th:if="${isAdmin and booking.status == 'PENDING'}"
                                   th:action="@{/bookings/{id}/confirm(id=${booking.id})}"
                                   method="post">
 

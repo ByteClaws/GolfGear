@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
@@ -20,6 +21,15 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             LocalDate requestedEndDate,
             LocalDate requestedStartDate,
             List<String> statuses
+    );
+
+    // Find all bookings belonging to a specific user
+    List<Booking> findByUserAccount_Id(Long userAccountId);
+
+    // Find a specific booking belonging to a specific user
+    Optional<Booking> findByIdAndUserAccount_Id(
+            Long bookingId,
+            Long userAccountId
     );
 
 }

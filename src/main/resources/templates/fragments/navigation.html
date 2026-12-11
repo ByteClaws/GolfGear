@@ -10,7 +10,8 @@
         Equipment Catalogue
     </a>
 
-    <a th:href="@{/equipment/new}"
+    <a th:if="${isAdmin}"
+       th:href="@{/equipment/new}"
        class="nav-link"
        th:classappend="${active == 'new'} ? ' active' : ''">
         Add Equipment

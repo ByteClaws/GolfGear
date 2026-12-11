@@ -2,10 +2,12 @@
 package ie.dbs.golfgear.booking;
 
 import ie.dbs.golfgear.equipment.Equipment;
+import ie.dbs.golfgear.user.UserAccount;
 
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
+
 
 @Entity
 @Table(name = "equipment_booking")
@@ -36,6 +38,10 @@ public class Booking {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "equipment_id", nullable = false)
     private Equipment equipment;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "user_account_id", nullable = true)
+    private UserAccount userAccount;
 
     public Booking() {
     }
@@ -118,5 +124,13 @@ public class Booking {
 
     public void setEquipment(Equipment equipment) {
         this.equipment = equipment;
+    }
+
+    public UserAccount getUserAccount() {
+        return userAccount;
+    }
+
+    public void setUserAccount(UserAccount userAccount) {
+        this.userAccount = userAccount;
     }
 }

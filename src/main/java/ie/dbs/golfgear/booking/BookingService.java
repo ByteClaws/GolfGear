@@ -1,12 +1,20 @@
+
 package ie.dbs.golfgear.booking;
 
 import ie.dbs.golfgear.equipment.Equipment;
 import ie.dbs.golfgear.equipment.EquipmentRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import java.util.List;
+import ie.dbs.golfgear.user.UserAccount;
+import ie.dbs.golfgear.user.UserAccountRepository;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class BookingService {
@@ -16,31 +24,109 @@ public class BookingService {
 
     private final BookingRepository bookingRepository;
     private final EquipmentRepository equipmentRepository;
+    private final UserAccountRepository userAccountRepository;
 
     public BookingService(
             BookingRepository bookingRepository,
-            EquipmentRepository equipmentRepository) {
+            EquipmentRepository equipmentRepository,
+            UserAccountRepository userAccountRepository) {
 
         this.bookingRepository = bookingRepository;
         this.equipmentRepository = equipmentRepository;
+        this.userAccountRepository = userAccountRepository;
     }
+
+    // Identify the authenticated user
+
+    private UserAccount getAuthenticatedUserAccount() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null ||
+                !authentication.isAuthenticated() ||
+                "anonymousUser".equals(authentication.getPrincipal())) {
+
+            throw new IllegalStateException(
+                    "No authenticated user was found."
+            );
+        }
+
+        return userAccountRepository.findByUsername(authentication.getName())
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "Authenticated account was not found."
+                        )
+                );
+    }
+
+    // Check whether the current user is an administrator
+
+    private boolean isAdmin() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        return authentication != null &&
+                authentication.isAuthenticated() &&
+                authentication.getAuthorities().stream()
+                        .anyMatch(authority ->
+                                "ROLE_ADMIN".equals(authority.getAuthority())
+                        );
+    }
+
+    // Retrieve a booking only if the current user owns it.
+    // Administrators can retrieve any booking.
+
+    private Booking findBookingForCurrentUser(Long id) {
+
+        if (isAdmin()) {
+            return bookingRepository.findById(id).orElse(null);
+        }
+
+        UserAccount currentUser = getAuthenticatedUserAccount();
+
+        return bookingRepository.findByIdAndUserAccount_Id(
+                id,
+                currentUser.getId()
+        ).orElse(null);
+    }
+
+    // Get bookings according to the current user's role
 
     @Transactional(readOnly = true)
     public List<Booking> getBookings() {
-        return bookingRepository.findAll();
+
+        if (isAdmin()) {
+            return bookingRepository.findAll();
+        }
+
+        UserAccount currentUser = getAuthenticatedUserAccount();
+
+        return bookingRepository.findByUserAccount_Id(
+                currentUser.getId()
+        );
     }
 
     @Transactional(readOnly = true)
     public Booking getBookingById(Long id) {
-        return bookingRepository.findById(id).orElse(null);
+
+        return findBookingForCurrentUser(id);
     }
 
     @Transactional(readOnly = true)
     public Booking getBookingOrThrow(Long id) {
 
-        return bookingRepository.findById(id)
-                .orElseThrow(() -> new BookingNotFoundException(id));
+        Booking booking = findBookingForCurrentUser(id);
+
+        if (booking == null) {
+            throw new BookingNotFoundException(id);
+        }
+
+        return booking;
     }
+
+    // Create a new booking and associate it with the authenticated account
 
     @Transactional
     public Booking createBooking(BookingForm form) {
@@ -78,7 +164,8 @@ public class BookingService {
                 .mapToInt(Booking::getQuantity)
                 .sum();
 
-        int availableStock = equipment.getStockQuantity() - alreadyReserved;
+        int availableStock =
+                equipment.getStockQuantity() - alreadyReserved;
 
         if (form.getQuantity() > availableStock) {
             return null;
@@ -93,21 +180,30 @@ public class BookingService {
                 equipment
         );
 
+        UserAccount currentUser = getAuthenticatedUserAccount();
+
+        booking.setUserAccount(currentUser);
+
         Booking savedBooking = bookingRepository.save(booking);
 
         logger.info(
-                "Booking created: id={}, equipmentId={}, quantity={}",
+                "Booking created: id={}, equipmentId={}, userId={}, quantity={}",
                 savedBooking.getId(),
                 equipment.getId(),
+                currentUser.getId(),
                 savedBooking.getQuantity()
         );
 
         return savedBooking;
     }
+
+    // Cancel a booking belonging to the current user.
+    // Administrators can cancel any booking.
+
     @Transactional
     public boolean cancelBooking(Long id) {
 
-        Booking booking = bookingRepository.findById(id).orElse(null);
+        Booking booking = findBookingForCurrentUser(id);
 
         if (booking == null) {
             return false;
@@ -129,20 +225,24 @@ public class BookingService {
         return true;
     }
 
+    // Update a booking belonging to the current user.
+    // Administrators can update any booking.
 
     @Transactional
     public Booking updateBooking(Long id, BookingForm form) {
 
-        Booking booking = bookingRepository.findById(id).orElse(null);
+        Booking booking = findBookingForCurrentUser(id);
 
         if (booking == null ||
                 "CANCELLED".equalsIgnoreCase(booking.getStatus())) {
+
             return null;
         }
 
         if (form.getStartDate() == null ||
                 form.getEndDate() == null ||
                 form.getEndDate().isBefore(form.getStartDate())) {
+
             return null;
         }
 
@@ -174,7 +274,8 @@ public class BookingService {
                 .mapToInt(Booking::getQuantity)
                 .sum();
 
-        int availableStock = equipment.getStockQuantity() - alreadyReserved;
+        int availableStock =
+                equipment.getStockQuantity() - alreadyReserved;
 
         if (form.getQuantity() > availableStock) {
             return null;
@@ -199,8 +300,14 @@ public class BookingService {
         return updatedBooking;
     }
 
+    // Only administrators can confirm bookings
+
     @Transactional
     public boolean confirmBooking(Long id) {
+
+        if (!isAdmin()) {
+            return false;
+        }
 
         Booking booking = bookingRepository.findById(id).orElse(null);
 
@@ -219,6 +326,7 @@ public class BookingService {
         return true;
     }
 
+    // REST API: create booking
 
     @Transactional
     public BookingApiResponse createBookingApi(BookingApiRequest request) {
@@ -241,7 +349,7 @@ public class BookingService {
         return toApiResponse(booking);
     }
 
-
+    // REST API: update booking
 
     @Transactional
     public BookingApiResponse updateBookingApi(
@@ -266,24 +374,29 @@ public class BookingService {
         return toApiResponse(booking);
     }
 
-
-
+    // REST API: retrieve all bookings according to the current user's role
 
     @Transactional(readOnly = true)
     public List<BookingApiResponse> getBookingApiList() {
 
-        return bookingRepository.findAll()
+        return getBookings()
                 .stream()
                 .map(this::toApiResponse)
                 .toList();
     }
 
+    // REST API: retrieve one booking
+
     @Transactional(readOnly = true)
     public BookingApiResponse getBookingApiById(Long id) {
 
-        return bookingRepository.findById(id)
-                .map(this::toApiResponse)
-                .orElse(null);
+        Booking booking = getBookingById(id);
+
+        if (booking == null) {
+            return null;
+        }
+
+        return toApiResponse(booking);
     }
 
     @Transactional(readOnly = true)
@@ -293,6 +406,8 @@ public class BookingService {
 
         return toApiResponse(booking);
     }
+
+    // Convert entity to API response DTO
 
     private BookingApiResponse toApiResponse(Booking booking) {
 
@@ -309,8 +424,14 @@ public class BookingService {
         );
     }
 
+    // REST API: permanently delete a booking (administrator only)
+
     @Transactional
     public boolean deleteBookingApi(Long id) {
+
+        if (!isAdmin()) {
+            return false;
+        }
 
         Booking booking = bookingRepository.findById(id).orElse(null);
 
@@ -322,5 +443,4 @@ public class BookingService {
 
         return true;
     }
-
 }

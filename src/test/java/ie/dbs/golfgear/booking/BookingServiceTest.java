@@ -3,13 +3,22 @@ package ie.dbs.golfgear.booking;
 
 import ie.dbs.golfgear.equipment.Equipment;
 import ie.dbs.golfgear.equipment.EquipmentRepository;
+import ie.dbs.golfgear.user.UserAccount;
+import ie.dbs.golfgear.user.UserAccountRepository;
+import ie.dbs.golfgear.user.UserRole;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -29,9 +38,28 @@ class BookingServiceTest {
     @Mock
     private EquipmentRepository equipmentRepository;
 
+    @Mock
+    private UserAccountRepository userAccountRepository;
+
     @InjectMocks
     private BookingService bookingService;
 
+    @BeforeEach
+    void setUpSecurityContext() {
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        "testuser",
+                        "password",
+                        List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                )
+        );
+    }
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
 
     private BookingForm validForm() {
 
@@ -46,7 +74,6 @@ class BookingServiceTest {
 
         return form;
     }
-
 
     private Equipment createEquipment(int stock) {
 
@@ -65,12 +92,22 @@ class BookingServiceTest {
         return equipment;
     }
 
-
     @Test
     void shouldCreateBookingWhenStockIsAvailable() {
 
         BookingForm form = validForm();
         Equipment equipment = createEquipment(4);
+
+        UserAccount testUser = new UserAccount(
+                "testuser",
+                "encodedPassword",
+                UserRole.USER,
+                true
+        );
+        testUser.setId(10L);
+
+        when(userAccountRepository.findByUsername("testuser"))
+                .thenReturn(Optional.of(testUser));
 
         when(equipmentRepository.findById(4L))
                 .thenReturn(Optional.of(equipment));
@@ -93,9 +130,12 @@ class BookingServiceTest {
         assertEquals("PENDING", result.getStatus());
         assertEquals(1, result.getQuantity());
 
-        verify(bookingRepository).save(any(Booking.class));
-    }
+        assertNotNull(result.getUserAccount());
+        assertEquals(10L, result.getUserAccount().getId());
 
+        verify(bookingRepository).save(any(Booking.class));
+        verify(userAccountRepository).findByUsername("testuser");
+    }
 
     @Test
     void shouldRejectBookingWhenEquipmentDoesNotExist() {
@@ -112,7 +152,6 @@ class BookingServiceTest {
         verify(bookingRepository, never())
                 .save(any(Booking.class));
     }
-
 
     @Test
     void shouldRejectBookingWhenEquipmentIsInactive() {
@@ -132,7 +171,6 @@ class BookingServiceTest {
         verify(bookingRepository, never())
                 .save(any(Booking.class));
     }
-
 
     @Test
     void shouldRejectBookingWhenStockIsInsufficient() {

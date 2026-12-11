@@ -1,13 +1,14 @@
+
 package ie.dbs.golfgear.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.http.HttpMethod;
 
 @Configuration
 public class SecurityConfig {
@@ -29,57 +30,55 @@ public class SecurityConfig {
                                 "/favicon.ico"
                         ).permitAll()
 
-                        // Read-only API access for authenticated users
+                        // Equipment catalogue: authenticated users
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/api/bookings",
-                                "/api/bookings/**"
+                                "/equipment"
                         ).hasAnyRole("USER", "ADMIN")
 
-                        // Creating bookings through the API
+                        // Equipment management: administrators only
+                        .requestMatchers(
+                                "/equipment",
+                                "/equipment/**"
+                        ).hasRole("ADMIN")
+
+                        // Equipment selection: authenticated users
+                        .requestMatchers(
+                                "/equipment-selection/**"
+                        ).hasAnyRole("USER", "ADMIN")
+
+                        // Confirming bookings: administrators only
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/bookings",
-                                "/api/bookings/**"
+                                "/bookings/*/confirm"
                         ).hasRole("ADMIN")
 
-                        // Updating bookings through the API
+                        // Booking pages: users and administrators
+                        // Ownership is checked inside BookingService
                         .requestMatchers(
-                                HttpMethod.PUT,
-                                "/api/bookings",
-                                "/api/bookings/**"
-                        ).hasRole("ADMIN")
+                                "/bookings",
+                                "/bookings/**"
+                        ).hasAnyRole("USER", "ADMIN")
 
-                        // Partial updates through the API
+                        // REST API: administrators only
                         .requestMatchers(
-                                HttpMethod.PATCH,
                                 "/api/bookings",
                                 "/api/bookings/**"
                         ).hasRole("ADMIN")
-
-                        // Deleting bookings through the API
-                        .requestMatchers(
-                                HttpMethod.DELETE,
-                                "/api/bookings",
-                                "/api/bookings/**"
-                        ).hasRole("ADMIN")
-
 
                         // Administrator-only area
                         .requestMatchers("/admin/**").hasRole("ADMIN")
 
-                        // All other pages require authentication
+                        // All remaining pages require authentication
                         .anyRequest().authenticated()
                 )
 
-                // Temporary default Spring Security login page
                 .formLogin(form -> form
                         .loginPage("/login")
                         .defaultSuccessUrl("/equipment", true)
                         .permitAll()
                 )
 
-                // Standard logout
                 .logout(Customizer.withDefaults());
 
         return http.build();
