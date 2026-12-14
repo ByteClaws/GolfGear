@@ -1,56 +1,104 @@
-
-@baseUrl = http://localhost:8080
-
-### Get all bookings
-GET {{baseUrl}}/api/bookings
-Accept: application/json
-
-###
-
-### Get booking by ID
-GET {{baseUrl}}/api/bookings/2
-Accept: application/json
-
-###
-
-### Get non-existing booking
-GET {{baseUrl}}/api/bookings/999999
-Accept: application/json
-
-
-### Create a test booking
-POST {{baseUrl}}/api/bookings
-Content-Type: application/json
-Accept: application/json
-
-{
-  "customerName": "API Test Customer",
-  "customerEmail": "api-test@golfgear.ie",
-  "startDate": "2026-12-10",
-  "endDate": "2026-12-11",
-  "quantity": 1,
-  "equipmentId": 4
-}
-
-
-
-### Obtain login page and capture CSRF token
+### 1. Obtener la página de login y capturar CSRF
 GET {{baseUrl}}/login
 Accept: text/html
 
 > {%
     const match = response.body.match(
-        /<input[^>]*name="_csrf"[^>]*value="([^"]+)"/
+        /name="_csrf"[^>]*value="([^"]+)"/
     );
 
     if (!match) {
-        throw new Error("CSRF token was not found in the login page.");
+        throw new Error("CSRF token was not found.");
     }
 
-    client.global.set("csrfToken", match[1]);
+    client.global.set("loginCsrfToken", match[1]);
 %}
 
 
-### Test login page
-GET http://localhost:8080/login
+### 2. Iniciar sesión como ADMIN
+POST {{baseUrl}}/login
+Content-Type: application/x-www-form-urlencoded
+X-CSRF-TOKEN: {{loginCsrfToken}}
+
+username={{adminUsername}}&password={{adminPassword}}
+
+
+### 3. Obtener una página autenticada y capturar CSRF
+GET {{baseUrl}}/equipment
 Accept: text/html
+
+> {%
+    const match = response.body.match(
+        /name="_csrf"[^>]*value="([^"]+)"/
+    );
+
+    if (!match) {
+        throw new Error("Authenticated CSRF token was not found.");
+    }
+
+    client.global.set("apiCsrfToken", match[1]);
+%}
+
+
+### 4. GET - Obtener todas las reservas
+GET {{baseUrl}}/api/bookings
+Accept: application/json
+
+
+### 5. GET - Obtener una reserva por ID
+GET {{baseUrl}}/api/bookings/2
+Accept: application/json
+
+
+### 6. GET - Comprobar una reserva inexistente (404)
+GET {{baseUrl}}/api/bookings/999999
+Accept: application/json
+
+
+### 7. POST - Crear una reserva (201 Created)
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+Accept: application/json
+X-CSRF-TOKEN: {{apiCsrfToken}}
+
+{
+  "customerName": "HTTP Client Test",
+  "customerEmail": "http-test@golfgear.ie",
+  "startDate": "2026-12-20",
+  "endDate": "2026-12-21",
+  "quantity": 1,
+  "equipmentId": {{equipmentId}}
+}
+
+> {%
+    if (response.status === 201) {
+        const booking = JSON.parse(response.body);
+        client.global.set("createdBookingId", String(booking.id));
+    }
+%}
+
+
+### 8. PUT - Actualizar la reserva creada (200 OK)
+PUT {{baseUrl}}/api/bookings/{{createdBookingId}}
+Content-Type: application/json
+Accept: application/json
+X-CSRF-TOKEN: {{apiCsrfToken}}
+
+{
+  "customerName": "HTTP Client Updated",
+  "customerEmail": "http-updated@golfgear.ie",
+  "startDate": "2026-12-22",
+  "endDate": "2026-12-23",
+  "quantity": 1,
+  "equipmentId": {{equipmentId}}
+}
+
+
+### 9. DELETE - Eliminar la reserva de prueba (204 No Content)
+DELETE {{baseUrl}}/api/bookings/{{createdBookingId}}
+X-CSRF-TOKEN: {{apiCsrfToken}}
+
+
+### 10. GET - Verificar que la reserva fue eliminada (404)
+GET {{baseUrl}}/api/bookings/{{createdBookingId}}
+Accept: application/json

@@ -3,6 +3,7 @@ package ie.dbs.golfgear.user;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 
 @Service
@@ -65,6 +66,16 @@ public class UserAccountService {
         return userAccountRepository.findAll();
     }
 
+    public UserAccount getAccountByUsername(String username) {
+
+        return userAccountRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "User account not found."
+                        )
+                );
+    }
+
     public void updateAccountStatus(Long accountId, boolean enabled) {
 
         UserAccount account = userAccountRepository.findById(accountId)
@@ -82,6 +93,4 @@ public class UserAccountService {
 
         userAccountRepository.save(account);
     }
-
-
 }

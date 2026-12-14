@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GolfGear | Golf Equipment Rental</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5f2;
+            color: #26352b;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 8%;
+            background: white;
+        }
+
+        .logo {
+            color: #245c3a;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .login-link {
+            text-decoration: none;
+            background: #245c3a;
+            color: white;
+            padding: 11px 22px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .login-link:hover {
+            background: #19452b;
+        }
+
+        .hero {
+            min-height: 480px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #e4eee5, #f3f5f2);
+        }
+
+        .hero-label {
+            color: #245c3a;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 13px;
+        }
+
+        .hero h1 {
+            max-width: 760px;
+            margin: 20px 0;
+            font-size: clamp(36px, 6vw, 58px);
+            line-height: 1.15;
+            color: #19452b;
+        }
+
+        .hero p {
+            max-width: 600px;
+            color: #637067;
+            font-size: 18px;
+            line-height: 1.7;
+        }
+
+        .hero-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 15px 28px;
+            border-radius: 7px;
+            background: #245c3a;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .hero-button:hover {
+            background: #19452b;
+        }
+
+        .features {
+            max-width: 1050px;
+            margin: auto;
+            padding: 55px 25px;
+            text-align: center;
+        }
+
+        .features h2 {
+            color: #19452b;
+            font-size: 30px;
+            margin-bottom: 35px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 28px 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        .feature-card h3 {
+            color: #245c3a;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            color: #68746c;
+            line-height: 1.6;
+        }
+
+        footer {
+            background: #19452b;
+            color: white;
+            text-align: center;
+            padding: 22px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .hero {
+                min-height: 420px;
+            }
+        }
+
+        .footer-content h3 {
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+
+        .footer-content p {
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .footer-content .copyright {
+            margin-top: 18px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">GolfGear</div>
+
+    <a th:href="@{/login}" class="login-link">
+        Sign In
+    </a>
+</header>
+
+<main>
+
+    <section class="hero">
+
+        <span class="hero-label">Golf Equipment Rental</span>
+
+        <h1>Everything You Need for Your Next Round</h1>
+
+        <p>
+            Discover a convenient way to explore golf equipment
+            and manage your rental bookings with GolfGear.
+        </p>
+
+        <a th:href="@{/login}" class="hero-button">
+            Get Started
+        </a>
+
+    </section>
+
+    <section class="features">
+
+        <h2>Why Choose GolfGear?</h2>
+
+        <div class="feature-grid">
+
+            <div class="feature-card">
+                <h3>Equipment Catalogue</h3>
+                <p>
+                    Explore our golf equipment catalogue
+                    and discover available products.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <h3>Easy Selection</h3>
+                <p>
+                    Select the equipment you are interested in
+                    through a simple and convenient process.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <h3>Booking Management</h3>
+                <p>
+                    Create and manage your equipment rental
+                    bookings through your account.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <div class="footer-content">
+        <h3>GolfGear</h3>
+
+        <p>Golf Equipment Rental & Booking System</p>
+        <p>Developed by Francisco Reyes</p>
+
+        <p class="copyright">
+            &copy; 2026 GolfGear. All rights reserved.
+        </p>
+    </div>
+</footer>
+
+</body>
+</html>
