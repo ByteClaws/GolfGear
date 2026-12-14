@@ -11,10 +11,10 @@
     </a>
 
     <a th:if="${isAdmin}"
-       th:href="@{/equipment/new}"
+       th:href="@{/admin/users}"
        class="nav-link"
-       th:classappend="${active == 'new'} ? ' active' : ''">
-        Add Equipment
+       th:classappend="${active == 'users'} ? ' active' : ''">
+        Manage Users
     </a>
 
     <a th:href="@{/bookings}"
@@ -30,7 +30,7 @@
     </a>
 
     <form th:action="@{/logout}" method="post" class="logout-form">
-        <button type="submit" class="nav-link">
+        <button type="submit" class="nav-link logout-link">
             Sign out
         </button>
     </form>

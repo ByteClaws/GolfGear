@@ -24,6 +24,9 @@ public class Equipment {
     @Column(length = 500)
     private String description;
 
+    @Column(name = "image_path", length = 500)
+    private String imagePath;
+
     @Column(name = "daily_rate", nullable = false, precision = 10, scale = 2)
     private BigDecimal dailyRate;
 
@@ -91,6 +94,14 @@ public class Equipment {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
     }
 
     public BigDecimal getDailyRate() {

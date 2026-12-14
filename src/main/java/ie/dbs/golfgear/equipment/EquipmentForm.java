@@ -24,6 +24,9 @@ public class EquipmentForm {
     @Size(max = 500)
     private String description;
 
+    @Size(max = 500, message = "Image path is too long")
+    private String imagePath;
+
     @NotNull(message = "Daily rate is required")
     @DecimalMin(value = "0.01", message = "Daily rate must be greater than zero")
     private BigDecimal dailyRate;
@@ -65,6 +68,14 @@ public class EquipmentForm {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
     }
 
     public BigDecimal getDailyRate() {

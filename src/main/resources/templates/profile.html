@@ -18,44 +18,44 @@
     <div th:replace="~{fragments/navigation :: navigation(active='profile')}"></div>
 
     <div class="page-header">
-        <h1>My Profile</h1>
-        <p class="subtitle">
-            View your account information.
-        </p>
+        <div>
+            <h1>My Profile</h1>
+            <p class="subtitle">View your account information.</p>
+        </div>
     </div>
 
-    <div class="card" style="padding: 30px;">
+    <section class="card profile-card">
 
         <h2>Account Information</h2>
 
-        <table>
-            <tbody>
+        <div class="table-wrapper">
+            <table>
+                <tbody>
+                <tr>
+                    <th>Username</th>
+                    <td th:text="${account.username}"></td>
+                </tr>
 
-            <tr>
-                <th>Username</th>
-                <td th:text="${account.username}"></td>
-            </tr>
+                <tr>
+                    <th>Account Role</th>
+                    <td th:text="${account.role}"></td>
+                </tr>
 
-            <tr>
-                <th>Account Role</th>
-                <td th:text="${account.role}"></td>
-            </tr>
+                <tr>
+                    <th>Account Status</th>
+                    <td th:text="${account.enabled ? 'Active' : 'Disabled'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
 
-            <tr>
-                <th>Account Status</th>
-                <td th:text="${account.enabled ? 'Active' : 'Disabled'}"></td>
-            </tr>
-
-            </tbody>
-        </table>
-
-        <div style="margin-top: 25px;">
+        <div class="profile-actions">
             <a th:href="@{/equipment}" class="btn btn-secondary">
                 Back to Equipment
             </a>
         </div>
 
-    </div>
+    </section>
 
     <div class="footer">
         GolfGear - Golf Equipment Rental & Booking System

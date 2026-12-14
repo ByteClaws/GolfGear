@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/equipment")
@@ -35,6 +36,22 @@ public class EquipmentController {
                 equipmentService.getEquipments());
 
         return "equipment/list";
+    }
+
+    @GetMapping("/{id}")
+    public String showEquipmentDetails(
+            @PathVariable Long id,
+            Model model) {
+
+        Equipment equipment = equipmentService.getEquipmentById(id);
+
+        if (equipment == null) {
+            return "redirect:/equipment";
+        }
+
+        model.addAttribute("item", equipment);
+
+        return "equipment/details";
     }
 
     @GetMapping("/new")
@@ -100,6 +117,7 @@ public class EquipmentController {
         equipmentForm.setDailyRate(equipment.getDailyRate());
         equipmentForm.setStockQuantity(equipment.getStockQuantity());
         equipmentForm.setCategoryId(equipment.getCategory().getId());
+        equipmentForm.setImagePath(equipment.getImagePath());
 
         model.addAttribute("equipmentForm", equipmentForm);
         model.addAttribute("equipmentId", id);
@@ -107,6 +125,9 @@ public class EquipmentController {
                 categoryService.getCategories());
 
         return "equipment/edit";
+
+
+
     }
 
     @PostMapping("/{id}")
@@ -148,12 +169,31 @@ public class EquipmentController {
 
         return "redirect:/equipment";
     }
-    @PostMapping("/{id}/delete")
-    public String deleteEquipment(@PathVariable Long id) {
 
-        equipmentService.deleteEquipment(id);
+    @PostMapping("/{id}/delete")
+    public String deleteEquipment(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+
+        boolean deleted = equipmentService.deleteEquipment(id);
+
+        if (deleted) {
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Equipment deleted successfully."
+            );
+        } else if (equipmentService.getEquipmentById(id) == null) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "The selected equipment could not be found."
+            );
+        } else {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "This equipment cannot be deleted because it is associated with existing bookings."
+            );
+        }
 
         return "redirect:/equipment";
     }
-
 }

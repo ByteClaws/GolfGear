@@ -1,143 +1,37 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>User Management | GolfGear</title>
 
-    <style>
-        body {
-            margin: 0;
-            padding: 30px;
-            font-family: Arial, sans-serif;
-            background: #f3f5f2;
-            color: #333;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: 30px auto;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
-        }
-
-        h1 {
-            color: #245c3a;
-            margin-top: 0;
-        }
-
-        .description {
-            color: #666;
-            margin-bottom: 25px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 14px;
-            border-bottom: 1px solid #e5e5e5;
-            text-align: left;
-        }
-
-        th {
-            background: #245c3a;
-            color: white;
-        }
-
-        .active {
-            color: #218443;
-            font-weight: bold;
-        }
-
-        .disabled {
-            color: #b52b2b;
-            font-weight: bold;
-        }
-
-        .empty {
-            text-align: center;
-            color: #777;
-            padding: 25px;
-        }
-
-        .back-link {
-            display: inline-block;
-            margin-top: 25px;
-            padding: 11px 18px;
-            background: #245c3a;
-            color: white;
-            text-decoration: none;
-            border-radius: 6px;
-        }
-
-        .back-link:hover {
-            background: #19452b;
-        }
-
-        .create-button {
-            display: inline-block;
-            margin-bottom: 20px;
-            padding: 11px 18px;
-            background: #245c3a;
-            color: white;
-            text-decoration: none;
-            border-radius: 6px;
-        }
-
-        .create-button:hover {
-            background: #19452b;
-        }
-
-        .success-message {
-            padding: 12px;
-            margin-bottom: 20px;
-            background: #e7f4e9;
-            color: #245c3a;
-            border-radius: 6px;
-        }
-
-        .action-button {
-            padding: 8px 13px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            color: white;
-        }
-
-        .disable-button {
-            background: #b52b2b;
-        }
-
-        .enable-button {
-            background: #218443;
-        }
-
-        .error-message {
-            padding: 12px;
-            margin-bottom: 20px;
-            background: #fce8e8;
-            color: #a12626;
-            border-radius: 6px;
-        }
-
-    </style>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
-<body>
+<body class="list-page admin-users-page">
 
-<div class="container">
+<main class="container admin-users-container">
 
-    <h1>User Management</h1>
+    <div th:replace="~{fragments/navigation :: navigation(active='users')}"></div>
 
-    <p class="description">
-        View and manage registered GolfGear accounts.
-    </p>
+    <div class="admin-users-header">
+
+        <div>
+            <p class="admin-section-label">ADMINISTRATION</p>
+            <h1>User Management</h1>
+            <p class="subtitle">
+                View and manage registered GolfGear accounts.
+            </p>
+        </div>
+
+        <a th:href="@{/admin/users/new}" class="btn btn-primary">
+            + Create User
+        </a>
+
+    </div>
 
     <div th:if="${successMessage}"
          class="success-message"
@@ -149,89 +43,113 @@
          th:text="${errorMessage}">
     </div>
 
-    <a th:href="@{/admin/users/new}" class="create-button">
-        + Create User
-    </a>
+    <section class="card admin-users-card">
 
-    <table>
-        <thead>
-        <tr>
-            <th>Username</th>
-            <th>Role</th>
-            <th>Account Status</th>
-            <th>Actions</th>
-        </tr>
-        </thead>
+        <div class="admin-table-heading">
+            <h2>Registered Accounts</h2>
+            <span class="admin-table-caption">User directory</span>
+        </div>
 
-        <tbody>
+        <div class="table-wrapper">
 
-        <tr th:each="user : ${users}">
-            <td th:text="${user.username}">admin</td>
+            <table>
+                <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Account Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
 
-            <td th:text="${user.role}">ADMIN</td>
+                <tbody>
 
-            <td>
-                <span th:if="${user.enabled}"
-                      class="active">
-                    Active
-                </span>
+                <tr th:each="user : ${users}">
 
-                <span th:unless="${user.enabled}"
-                      class="disabled">
-                    Disabled
-                </span>
-            </td>
+                    <td class="admin-username"
+                        th:text="${user.username}">
+                        admin
+                    </td>
 
-            <td>
+                    <td>
+                        <span class="role-badge"
+                              th:classappend="${user.role.name() == 'ADMIN'} ? ' role-admin' : ' role-user'"
+                              th:text="${user.role}">
+                            ADMIN
+                        </span>
+                    </td>
 
-    <span th:if="${user.role.name() == 'ADMIN'}">
-        Administrator account
-    </span>
+                    <td>
+                        <span th:if="${user.enabled}"
+                              class="active account-status">
+                            Active
+                        </span>
 
-                <form th:if="${user.role.name() == 'USER' and user.enabled}"
-                      th:action="@{/admin/users/{id}/status(id=${user.id})}"
-                      method="post">
+                        <span th:unless="${user.enabled}"
+                              class="disabled account-status">
+                            Disabled
+                        </span>
+                    </td>
 
-                    <input type="hidden" name="enabled" value="false">
+                    <td>
 
-                    <button type="submit"
-                            class="action-button disable-button">
-                        Disable
-                    </button>
-                </form>
+                        <span th:if="${user.role.name() == 'ADMIN'}"
+                              class="admin-account-label">
+                            Administrator account
+                        </span>
 
-                <form th:if="${user.role.name() == 'USER' and !user.enabled}"
-                      th:action="@{/admin/users/{id}/status(id=${user.id})}"
-                      method="post">
+                        <form th:if="${user.role.name() == 'USER' and user.enabled}"
+                              th:action="@{/admin/users/{id}/status(id=${user.id})}"
+                              method="post">
 
-                    <input type="hidden" name="enabled" value="true">
+                            <input type="hidden" name="enabled" value="false">
 
-                    <button type="submit"
-                            class="action-button enable-button">
-                        Enable
-                    </button>
-                </form>
+                            <button type="submit"
+                                    class="btn btn-delete action-button">
+                                Disable
+                            </button>
+                        </form>
 
-            </td>
+                        <form th:if="${user.role.name() == 'USER' and !user.enabled}"
+                              th:action="@{/admin/users/{id}/status(id=${user.id})}"
+                              method="post">
 
-        </tr>
+                            <input type="hidden" name="enabled" value="true">
 
-        <tr th:if="${#lists.isEmpty(users)}">
-            <td colspan="4" class="empty">
-                No user accounts found.
-            </td>
-        </tr>
+                            <button type="submit"
+                                    class="btn btn-edit action-button">
+                                Enable
+                            </button>
+                        </form>
 
-        </tbody>
-    </table>
+                    </td>
 
-    <a th:href="@{/equipment}" class="back-link">
-        Back to Equipment
-    </a>
+                </tr>
 
+                <tr th:if="${#lists.isEmpty(users)}">
+                    <td colspan="4" class="empty-state">
+                        No user accounts found.
+                    </td>
+                </tr>
 
+                </tbody>
+            </table>
 
-</div>
+        </div>
+
+    </section>
+
+    <div class="admin-users-footer">
+        <a th:href="@{/equipment}" class="btn btn-secondary">
+            Back to Equipment
+        </a>
+    </div>
+
+    <div class="footer">
+        GolfGear - Golf Equipment Rental & Booking System
+    </div>
+
+</main>
 
 </body>
 </html>

@@ -1,4 +1,3 @@
-
 package ie.dbs.golfgear.config;
 
 import org.springframework.context.annotation.Bean;
@@ -30,22 +29,25 @@ public class SecurityConfig {
                                 "/favicon.ico"
                         ).permitAll()
 
-                        // Equipment catalogue: authenticated users
+                        // Equipment management pages: ADMIN only
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/equipment"
+                                "/equipment/new",
+                                "/equipment/*/edit"
+                        ).hasRole("ADMIN")
+
+                        // Equipment catalogue and details: USER and ADMIN
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/equipment",
+                                "/equipment/*"
                         ).hasAnyRole("USER", "ADMIN")
 
-                        // Equipment management: administrators only
+                        // Equipment creation, update and deletion: ADMIN only
                         .requestMatchers(
                                 "/equipment",
                                 "/equipment/**"
                         ).hasRole("ADMIN")
-
-                        // Equipment selection: authenticated users
-                        .requestMatchers(
-                                "/equipment-selection/**"
-                        ).hasAnyRole("USER", "ADMIN")
 
                         // Confirming bookings: administrators only
                         .requestMatchers(
@@ -54,7 +56,6 @@ public class SecurityConfig {
                         ).hasRole("ADMIN")
 
                         // Booking pages: users and administrators
-                        // Ownership is checked inside BookingService
                         .requestMatchers(
                                 "/bookings",
                                 "/bookings/**"

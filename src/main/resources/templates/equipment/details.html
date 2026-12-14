@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GolfGear | Equipment Details</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="list-page">
+
+<div class="container">
+
+    <div th:replace="~{fragments/navigation :: navigation(active='equipment')}"></div>
+
+    <div class="equipment-details-card">
+
+        <div class="equipment-details-heading">
+            <span class="equipment-details-label">EQUIPMENT INFORMATION</span>
+
+            <h1 th:text="${item.name}">Equipment Name</h1>
+
+            <p>Discover the details of this golf equipment.</p>
+        </div>
+
+        <div class="equipment-details-visual">
+
+            <img th:if="${item.imagePath != null and !#strings.isEmpty(item.imagePath)}"
+                 th:src="${item.imagePath}"
+                 th:alt="${item.name}">
+
+            <div th:unless="${item.imagePath != null and !#strings.isEmpty(item.imagePath)}"
+                 class="equipment-image-placeholder">
+                <span>GolfGear</span>
+                <small>Equipment Image</small>
+            </div>
+
+        </div>
+
+        <div class="equipment-details-content">
+
+            <div class="equipment-details-row">
+                <strong>Brand</strong>
+                <span th:text="${item.brand}"></span>
+            </div>
+
+            <div class="equipment-details-row">
+                <strong>Model</strong>
+                <span th:text="${item.model}"></span>
+            </div>
+
+            <div class="equipment-details-row">
+                <strong>Category</strong>
+                <span th:text="${item.category.name}"></span>
+            </div>
+
+            <div class="equipment-details-row">
+                <strong>Description</strong>
+                <span th:text="${item.description != null and !#strings.isEmpty(item.description) ? item.description : 'No description available.'}"></span>
+            </div>
+
+            <div class="equipment-details-row">
+                <strong>Daily Rate</strong>
+                <span th:text="${'€' + item.dailyRate}"></span>
+            </div>
+
+            <div class="equipment-details-row">
+                <strong>Available Stock</strong>
+                <span th:text="${item.stockQuantity}"></span>
+            </div>
+
+            <div class="equipment-details-row">
+                <strong>Status</strong>
+
+                <span th:if="${item.active}"
+                      class="equipment-status equipment-status-active">
+                    Active
+                </span>
+
+                <span th:unless="${item.active}"
+                      class="equipment-status equipment-status-inactive">
+                    Inactive
+                </span>
+            </div>
+
+        </div>
+
+        <div class="equipment-details-actions">
+
+            <a th:href="@{/equipment}"
+               class="btn btn-secondary">
+                Back to Equipment
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        GolfGear - Golf Equipment Rental & Booking System
+    </div>
+
+</div>
+
+</body>
+</html>

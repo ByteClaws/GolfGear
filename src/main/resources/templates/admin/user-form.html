@@ -1,154 +1,94 @@
 
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Create User | GolfGear</title>
 
-    <style>
-        body {
-            margin: 0;
-            padding: 30px;
-            font-family: Arial, sans-serif;
-            background: #f3f5f2;
-            color: #333;
-        }
-
-        .container {
-            max-width: 500px;
-            margin: 50px auto;
-            padding: 30px;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
-        }
-
-        h1 {
-            color: #245c3a;
-            margin-top: 0;
-        }
-
-        .description {
-            color: #666;
-            margin-bottom: 25px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 7px;
-            font-weight: bold;
-        }
-
-        input {
-            box-sizing: border-box;
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 7px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
-
-        .field-error {
-            display: block;
-            color: #b52b2b;
-            font-size: 13px;
-            margin-bottom: 15px;
-        }
-
-        .buttons {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        button, .cancel {
-            flex: 1;
-            padding: 12px;
-            border: none;
-            border-radius: 6px;
-            text-align: center;
-            text-decoration: none;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        button {
-            background: #245c3a;
-            color: white;
-        }
-
-        button:hover {
-            background: #19452b;
-        }
-
-        .cancel {
-            background: #e5e5e5;
-            color: #333;
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
-<body>
+<body class="form-page admin-user-form-page">
 
-<div class="container">
+<main class="container admin-user-form-container">
 
-    <h1>Create User Account</h1>
+    <section class="card admin-user-form-card">
 
-    <p class="description">
-        Register a new GolfGear user account.
-    </p>
+        <p class="admin-section-label">ADMINISTRATION</p>
 
-    <form th:action="@{/admin/users}"
-          th:object="${userAccountForm}"
-          method="post">
+        <h1>Create User Account</h1>
 
-        <label for="username">Username</label>
+        <p class="subtitle">
+            Register a new GolfGear user account.
+        </p>
 
-        <input type="text"
-               id="username"
-               th:field="*{username}"
-               placeholder="Enter username"
-               maxlength="50"
-               required>
+        <form th:action="@{/admin/users}"
+              th:object="${userAccountForm}"
+              method="post">
 
-        <span class="field-error"
-              th:if="${#fields.hasErrors('username')}"
-              th:errors="*{username}">
-        </span>
+            <div class="form-group">
+                <label for="username">Username</label>
 
-        <label for="password">Password</label>
+                <input type="text"
+                       id="username"
+                       th:field="*{username}"
+                       placeholder="Enter username"
+                       maxlength="50"
+                       autocomplete="username"
+                       required>
 
-        <input type="password"
-               id="password"
-               th:field="*{password}"
-               placeholder="Enter password"
-               minlength="8"
-               maxlength="72"
-               autocomplete="new-password"
-               required>
+                <span class="field-error"
+                      th:if="${#fields.hasErrors('username')}"
+                      th:errors="*{username}">
+                </span>
+            </div>
 
-        <span class="field-error"
-              th:if="${#fields.hasErrors('password')}"
-              th:errors="*{password}">
-        </span>
+            <div class="form-group">
+                <label for="password">Password</label>
 
-        <div class="buttons">
+                <input type="password"
+                       id="password"
+                       th:field="*{password}"
+                       placeholder="Enter password"
+                       minlength="8"
+                       maxlength="72"
+                       autocomplete="new-password"
+                       required>
 
-            <button type="submit">
-                Create Account
-            </button>
+                <span class="field-error"
+                      th:if="${#fields.hasErrors('password')}"
+                      th:errors="*{password}">
+                </span>
 
-            <a th:href="@{/admin/users}" class="cancel">
-                Cancel
-            </a>
+                <p class="field-hint">
+                    Password must contain at least 8 characters.
+                </p>
+            </div>
 
-        </div>
+            <div class="admin-user-form-actions">
 
-    </form>
+                <button type="submit" class="btn btn-primary">
+                    Create Account
+                </button>
 
-</div>
+                <a th:href="@{/admin/users}" class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <div class="footer">
+        GolfGear - Golf Equipment Rental & Booking System
+    </div>
+
+</main>
 
 </body>
 </html>

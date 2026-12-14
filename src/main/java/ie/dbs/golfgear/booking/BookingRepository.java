@@ -1,3 +1,4 @@
+
 package ie.dbs.golfgear.booking;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,13 +24,13 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             List<String> statuses
     );
 
-    // Find all bookings belonging to a specific user
     List<Booking> findByUserAccount_Id(Long userAccountId);
 
-    // Find a specific booking belonging to a specific user
     Optional<Booking> findByIdAndUserAccount_Id(
             Long bookingId,
             Long userAccountId
     );
 
+    // Check whether an equipment item has any associated bookings.
+    boolean existsByEquipment_Id(Long equipmentId);
 }

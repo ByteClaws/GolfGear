@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
@@ -20,7 +19,7 @@
         <div>
             <h1>GolfGear Bookings</h1>
             <p class="subtitle">
-                Manage customer equipment rental bookings.
+                Manage your equipment rental bookings.
             </p>
         </div>
 
@@ -36,9 +35,9 @@
             <table>
                 <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Customer</th>
-                    <th>Email</th>
+                    <th th:if="${isAdmin}">ID</th>
+                    <th th:if="${isAdmin}">Customer</th>
+                    <th th:if="${isAdmin}">Email</th>
                     <th>Equipment</th>
                     <th>Start Date</th>
                     <th>End Date</th>
@@ -52,13 +51,16 @@
 
                 <tr th:each="booking : ${bookings}">
 
-                    <td class="equipment-id"
+                    <td th:if="${isAdmin}"
+                        class="equipment-id"
                         th:text="${booking.id}"></td>
 
-                    <td class="equipment-name"
+                    <td th:if="${isAdmin}"
+                        class="equipment-name"
                         th:text="${booking.customerName}"></td>
 
-                    <td th:text="${booking.customerEmail}"></td>
+                    <td th:if="${isAdmin}"
+                        th:text="${booking.customerEmail}"></td>
 
                     <td th:text="${booking.equipment.name}"></td>
 
@@ -69,7 +71,6 @@
                     <td th:text="${booking.quantity}"></td>
 
                     <td th:text="${booking.status}"></td>
-
 
                     <td>
                         <div class="actions">
@@ -108,7 +109,8 @@
                 </tr>
 
                 <tr th:if="${#lists.isEmpty(bookings)}">
-                    <td colspan="9" class="empty-state">
+                    <td th:attr="colspan=${isAdmin ? 9 : 6}"
+                        class="empty-state">
                         No bookings found. Please create your first booking to get started.
                     </td>
                 </tr>

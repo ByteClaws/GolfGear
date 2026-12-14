@@ -1,5 +1,6 @@
 package ie.dbs.golfgear.equipment;
 
+import ie.dbs.golfgear.booking.BookingRepository;
 import ie.dbs.golfgear.category.Category;
 import ie.dbs.golfgear.category.CategoryRepository;
 
@@ -13,13 +14,16 @@ public class EquipmentService {
 
     private final EquipmentRepository equipmentRepository;
     private final CategoryRepository categoryRepository;
+    private final BookingRepository bookingRepository;
 
     public EquipmentService(
             EquipmentRepository equipmentRepository,
-            CategoryRepository categoryRepository) {
+            CategoryRepository categoryRepository,
+            BookingRepository bookingRepository) {
 
         this.equipmentRepository = equipmentRepository;
         this.categoryRepository = categoryRepository;
+        this.bookingRepository = bookingRepository;
     }
 
     @Transactional(readOnly = true)
@@ -53,8 +57,11 @@ public class EquipmentService {
                 category
         );
 
+        equipment.setImagePath(form.getImagePath());
+
         return equipmentRepository.save(equipment);
     }
+
     @Transactional
     public Equipment updateEquipment(Long id, EquipmentForm form) {
 
@@ -78,12 +85,19 @@ public class EquipmentService {
         equipment.setBrand(form.getBrand());
         equipment.setModel(form.getModel());
         equipment.setDescription(form.getDescription());
+        equipment.setImagePath(form.getImagePath());
         equipment.setDailyRate(form.getDailyRate());
         equipment.setStockQuantity(form.getStockQuantity());
         equipment.setCategory(category);
 
         return equipmentRepository.save(equipment);
     }
+
+    @Transactional(readOnly = true)
+    public boolean hasBookingsForEquipment(Long id) {
+        return bookingRepository.existsByEquipment_Id(id);
+    }
+
     @Transactional
     public boolean deleteEquipment(Long id) {
 
@@ -91,9 +105,12 @@ public class EquipmentService {
             return false;
         }
 
+        if (bookingRepository.existsByEquipment_Id(id)) {
+            return false;
+        }
+
         equipmentRepository.deleteById(id);
 
         return true;
     }
-
 }

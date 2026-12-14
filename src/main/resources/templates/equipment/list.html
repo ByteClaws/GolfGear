@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>GolfGear | Equipment Catalogue</title>
 
     <link rel="stylesheet" th:href="@{/css/style.css}">
@@ -17,9 +18,9 @@
 
     <div class="page-header">
         <div>
-            <h1>GolfGear</h1>
+            <h1>Equipment Catalogue</h1>
             <p class="subtitle">
-                Manage your golf equipment and rental inventory.
+                Browse and manage your golf equipment inventory.
             </p>
         </div>
 
@@ -30,7 +31,21 @@
         </a>
     </div>
 
-    <div class="card">
+    <div th:if="${successMessage}"
+         class="catalog-alert catalog-alert-success"
+         role="status"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="catalog-alert catalog-alert-error"
+         role="alert"
+         th:text="${errorMessage}">
+    </div>
+
+    <!-- ADMIN INVENTORY TABLE -->
+    <div th:if="${isAdmin}" class="card">
+
         <div class="table-wrapper">
 
             <table>
@@ -53,53 +68,42 @@
                 <tr th:each="item : ${equipment}">
 
                     <td class="equipment-id" th:text="${item.id}"></td>
-
                     <td class="equipment-name" th:text="${item.name}"></td>
-
                     <td th:text="${item.brand}"></td>
-
                     <td th:text="${item.model}"></td>
-
                     <td th:text="${item.category.name}"></td>
-
                     <td th:text="${'€' + item.dailyRate}"></td>
-
                     <td th:text="${item.stockQuantity}"></td>
 
-                    <td th:text="${item.active ? 'Active' : 'Inactive'}"></td>
+                    <td>
+                        <span th:if="${item.active}"
+                              class="equipment-status equipment-status-active">
+                            Active
+                        </span>
+
+                        <span th:unless="${item.active}"
+                              class="equipment-status equipment-status-inactive">
+                            Inactive
+                        </span>
+                    </td>
 
                     <td>
                         <div class="actions">
 
-                            <a th:if="${isAdmin}"
-                               class="btn btn-edit"
+                            <a class="btn btn-edit"
                                th:href="@{/equipment/{id}/edit(id=${item.id})}">
                                 Edit
                             </a>
 
-                            <form th:if="${isAdmin}"
-                                  th:action="@{/equipment/{id}/delete(id=${item.id})}"
+                            <form th:action="@{/equipment/{id}/delete(id=${item.id})}"
                                   method="post">
 
-                                <button type="submit" class="btn btn-delete">
+                                <button type="submit"
+                                        class="btn btn-delete">
                                     Delete
                                 </button>
 
                             </form>
-
-                            <form th:if="${item.active}"
-                                  th:action="@{/equipment-selection/select/{equipmentId}(equipmentId=${item.id})}"
-                                  method="post">
-
-                                <button type="submit" class="btn btn-primary">
-                                    Select
-                                </button>
-
-                            </form>
-
-                            <span th:unless="${item.active}">
-                                Unavailable
-                            </span>
 
                         </div>
                     </td>
@@ -116,6 +120,96 @@
             </table>
 
         </div>
+    </div>
+
+    <!-- USER VISUAL CATALOGUE -->
+    <div th:unless="${isAdmin}">
+
+        <div th:if="${#lists.isEmpty(equipment)}"
+             class="empty-state">
+            No equipment is currently available.
+        </div>
+
+        <div class="equipment-catalogue-grid">
+
+            <article class="equipment-product-card"
+                     th:each="item : ${equipment}">
+
+                <div class="equipment-product-image">
+
+                    <img th:if="${item.imagePath != null and !#strings.isEmpty(item.imagePath)}"
+                         th:src="${item.imagePath}"
+                         th:alt="${item.name}">
+
+                    <div th:unless="${item.imagePath != null and !#strings.isEmpty(item.imagePath)}"
+                         class="equipment-image-placeholder">
+                        <span>GolfGear</span>
+                        <small>Equipment Image</small>
+                    </div>
+
+                </div>
+
+                <div class="equipment-product-content">
+
+                    <div class="equipment-product-heading">
+
+                        <h2 th:text="${item.name}">Equipment Name</h2>
+
+                        <span th:if="${item.active}"
+                              class="equipment-status equipment-status-active">
+                            Active
+                        </span>
+
+                        <span th:unless="${item.active}"
+                              class="equipment-status equipment-status-inactive">
+                            Inactive
+                        </span>
+
+                    </div>
+
+                    <p class="equipment-product-brand"
+                       th:text="${item.brand + ' · ' + (item.model != null ? item.model : 'Standard model')}">
+                        Brand · Model
+                    </p>
+
+                    <p class="equipment-product-description"
+                       th:text="${item.description != null and !#strings.isEmpty(item.description) ? item.description : 'Discover this equipment and its features.'}">
+                    </p>
+
+                    <div class="equipment-product-meta">
+
+                        <span th:text="${item.category.name}">
+                            Category
+                        </span>
+
+                        <span th:text="${'Available stock: ' + item.stockQuantity}">
+                            Available stock
+                        </span>
+
+                    </div>
+
+                    <div class="equipment-product-footer">
+
+                        <div class="equipment-product-price">
+                            <strong th:text="${'€' + item.dailyRate}">
+                                €0.00
+                            </strong>
+                            <small>per day</small>
+                        </div>
+
+                        <a class="btn btn-primary"
+                           th:href="@{/equipment/{id}(id=${item.id})}">
+                            Details
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
     </div>
 
     <div class="footer">

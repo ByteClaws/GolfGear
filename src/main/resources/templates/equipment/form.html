@@ -89,6 +89,25 @@
             </div>
 
             <div class="form-group">
+                <label for="imagePath">Equipment Image Path</label>
+
+                <input id="imagePath"
+                       type="text"
+                       placeholder="/images/equipment/golf-bag.jpg"
+                       th:field="*{imagePath}"
+                       th:classappend="${#fields.hasErrors('imagePath')} ? 'input-error'">
+
+                <div class="field-hint">
+                    Optional. Enter the path of an image stored in the equipment images folder.
+                </div>
+
+                <div class="field-error"
+                     th:if="${#fields.hasErrors('imagePath')}"
+                     th:errors="*{imagePath}">
+                </div>
+            </div>
+
+            <div class="form-group">
                 <label for="dailyRate">Daily Rental Rate (€)</label>
 
                 <input id="dailyRate"
