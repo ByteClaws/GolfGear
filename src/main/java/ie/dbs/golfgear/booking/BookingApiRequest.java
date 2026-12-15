@@ -36,54 +36,29 @@ public class BookingApiRequest {
     @NotNull(message = "Equipment ID is required.")
     private Long equipmentId;
 
-    public BookingApiRequest() {
-    }
+    public BookingApiRequest() {}
 
-    public String getCustomerName() {
-        return customerName;
-    }
+    public String getCustomerName() {return customerName;}
 
-    public void setCustomerName(String customerName) {
-        this.customerName = customerName;
-    }
+    public void setCustomerName(String customerName) {this.customerName = customerName;}
 
-    public String getCustomerEmail() {
-        return customerEmail;
-    }
+    public String getCustomerEmail() {return customerEmail;}
 
-    public void setCustomerEmail(String customerEmail) {
-        this.customerEmail = customerEmail;
-    }
+    public void setCustomerEmail(String customerEmail) {this.customerEmail = customerEmail;}
 
-    public LocalDate getStartDate() {
-        return startDate;
-    }
+    public LocalDate getStartDate() {return startDate;}
 
-    public void setStartDate(LocalDate startDate) {
-        this.startDate = startDate;
-    }
+    public void setStartDate(LocalDate startDate) {this.startDate = startDate;}
 
-    public LocalDate getEndDate() {
-        return endDate;
-    }
+    public LocalDate getEndDate() {return endDate;}
 
-    public void setEndDate(LocalDate endDate) {
-        this.endDate = endDate;
-    }
+    public void setEndDate(LocalDate endDate) {this.endDate = endDate;}
 
-    public Integer getQuantity() {
-        return quantity;
-    }
+    public Integer getQuantity() {return quantity;}
 
-    public void setQuantity(Integer quantity) {
-        this.quantity = quantity;
-    }
+    public void setQuantity(Integer quantity) {this.quantity = quantity;}
 
-    public Long getEquipmentId() {
-        return equipmentId;
-    }
+    public Long getEquipmentId() {return equipmentId;}
 
-    public void setEquipmentId(Long equipmentId) {
-        this.equipmentId = equipmentId;
-    }
+    public void setEquipmentId(Long equipmentId) {this.equipmentId = equipmentId;}
 }

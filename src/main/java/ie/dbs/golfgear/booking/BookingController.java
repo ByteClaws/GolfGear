@@ -49,9 +49,7 @@ public class BookingController {
     public String showBookingForm(Model model) {
 
         model.addAttribute("bookingForm", new BookingForm());
-
         model.addAttribute("equipments", equipmentService.getEquipments());
-
         return "bookings/form";
     }
 
@@ -63,7 +61,6 @@ public class BookingController {
             Model model) {
 
         if (bindingResult.hasErrors()) {
-
             model.addAttribute("equipments",
                     equipmentService.getEquipments());
 
@@ -82,7 +79,6 @@ public class BookingController {
 
             model.addAttribute("equipments",
                     equipmentService.getEquipments());
-
             return "bookings/form";
         }
 
@@ -91,7 +87,6 @@ public class BookingController {
 
     @PostMapping("/{id}/cancel")
     public String cancelBooking(@PathVariable Long id) {
-
         bookingService.cancelBooking(id);
 
         return "redirect:/bookings";
@@ -118,6 +113,7 @@ public class BookingController {
         bookingForm.setQuantity(booking.getQuantity());
         bookingForm.setEquipmentId(booking.getEquipment().getId());
 
+
         model.addAttribute("bookingForm", bookingForm);
         model.addAttribute("bookingId", id);
         model.addAttribute("equipments", equipmentService.getEquipments());
@@ -143,7 +139,6 @@ public class BookingController {
         Booking updatedBooking = bookingService.updateBooking(id, bookingForm);
 
         if (updatedBooking == null) {
-
             bindingResult.reject(
                     "booking.unavailable",
                     "The booking could not be updated. Check the dates, equipment and available stock."
@@ -151,7 +146,6 @@ public class BookingController {
 
             model.addAttribute("bookingId", id);
             model.addAttribute("equipments", equipmentService.getEquipments());
-
             return "bookings/edit";
         }
 
@@ -167,7 +161,6 @@ public class BookingController {
     public String confirmBooking(@PathVariable Long id) {
 
         bookingService.confirmBooking(id);
-
         return "redirect:/bookings";
     }
 

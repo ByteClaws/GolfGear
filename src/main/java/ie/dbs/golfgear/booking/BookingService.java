@@ -59,7 +59,6 @@ public class BookingService {
                         )
                 );
     }
-
     // Check whether the current user is an administrator
 
     private boolean isAdmin() {
